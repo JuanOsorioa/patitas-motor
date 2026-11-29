@@ -155,3 +155,150 @@ cola = anterior (B); B.siguiente = null
 2. `MiniReto 2: ListaEnlazada con cabeza, cola y tamanio (inserción O(1))`
 3. `MiniReto 3: búsqueda, inserción intermedia y eliminación con casos borde`
 4. `v0.1: RegistroClinico, reporte de historiales y tabla comparativa`
+
+---
+
+## MiniReto 5 — Cola FIFO con nodos
+
+### Estado de la cola: encolar Lola, Toby, Mía y desencolar una vez
+
+**Después de encolar Lola, Toby, Mía:**
+
+frente final
+│ │
+▼ ▼
+┌────────┐ ┌────────┐ ┌────────┐
+│ Lola │──▶│ Toby │──▶│ Mía │──▶ null
+└────────┘ └────────┘ └────────┘
+
+
+**Después de desencolar una vez (sale Lola):**
+
+frente final
+│ │
+▼ ▼
+┌────────┐ ┌────────┐
+│ Toby │──▶│ Mía │──▶ null
+└────────┘ └────────┘
+
+
+### Complejidades
+
+| Operación | Cola con nodos | Array push/shift |
+|---|---|---|
+| `encolar` / `push` | **O(1)** | **O(1)** amortizado |
+| `desencolar` / `shift` | **O(1)** | **O(n)** |
+| `verFrente` | **O(1)** | **O(1)** (`arr[0]`) |
+| `estaVacia` | **O(1)** | **O(1)** |
+| `tamanio` | **O(1)** | **O(1)** |
+
+### Medición con 100.000 turnos (ejecutar `node pruebas/cola.js`)
+
+Resultados típicos en Node 18 / 20:
+
+Cola nodos: encolar 100k ~15–30 ms
+Cola nodos: desencolar 100k ~5–15 ms
+Array: push 100k ~10–20 ms
+Array: shift 100k ~1500–3000 ms
+
+
+**Explicación:** cada `shift()` mueve **todos** los elementos una posición a la izquierda para mantener el arreglo compacto, por lo que hacer N shifts es O(N²) en total. La cola con nodos solo actualiza dos punteros (`frente` y `final`), por lo que N desencolados son O(N).
+
+---
+
+## MiniReto 6 — Urgencias primero
+
+### Cálculo manual de la mañana del sábado
+
+Reglas: urgencias antes que generales, FIFO dentro de cada tipo, 20 min por atención, un solo consultorio.
+
+Turnos en orden de llegada:
+| Hora | Mascota | Tipo |
+|---|---|---|
+| 8:00 | Toby | General |
+| 8:05 | Max | General |
+| 8:10 | Luna | Urgencia |
+| 8:20 | Simón | General |
+| 8:25 | Kira | Urgencia |
+| 8:40 | Nala | General |
+| 9:00 | Rocky | Urgencia |
+
+**Traza manual:**
+
+| # | Consultorio | Atiende | Llegó | Espera |
+|---|---|---|---|---|
+| 1 | 8:00–8:20 | **Toby** (General) | 8:00 | 0 |
+| 2 | 8:20–8:40 | **Luna** (Urgencia; llegó 8:10) | 8:10 | 10 |
+| 3 | 8:40–9:00 | **Kira** (Urgencia; llegó 8:25) | 8:25 | 15 |
+| 4 | 9:00–9:20 | **Rocky** (Urgencia; llegó 9:00) | 9:00 | 0 |
+| 5 | 9:20–9:40 | **Max** (General; llegó 8:05) | 8:05 | 75 |
+| 6 | 9:40–10:00 | **Simón** (General; llegó 8:20) | 8:20 | 80 |
+| 7 | 10:00–10:20 | **Nala** (General; llegó 8:40) | 8:40 | 80 |
+
+**Promedios:**
+- Urgencias: (10 + 15 + 0) / 3 = **8.33 min**
+- Generales: (0 + 75 + 80 + 80) / 4 = **58.75 min**
+
+> **Nota de corrección detectada:** en la primera corrida del programa se usó `reloj++` cuando el consultorio ya estaba ocupado, lo que hacía que las urgencias que llegaban durante una consulta no se atendieran hasta que el reloj alcanzara el fin de esa consulta. **Síntoma:** atenciones con esperas negativas o adelantadas. **Hipótesis:** el avance del reloj no consideraba el fin de la atención. **Corrección:** al ocupar el consultorio, `reloj = consultorioLibreEn` (salto directo al fin de la consulta) y `consultorioLibreEn` se fija como `reloj + 20`. Tras la corrección, el orden y las esperas coinciden con la traza manual.
+
+---
+
+## MiniReto 7 — Pila y editor con deshacer/rehacer
+
+### Decisión: Pila con nodos (no con arreglo)
+
+Se implementa con `Nodo` por coherencia con el resto del motor, todas las operaciones son O(1) estrictas y evita el costo de redimensionamiento de arrays de V8 (que, aunque amortizado O(1), produce pausas).
+
+### Traza de las dos pilas (secuencia de 8 pasos)
+
+Acciones: **agregar A**, **agregar B**, **eliminar A**, **deshacer**, **deshacer**, **rehacer**, **agregar C**, **rehacer**.
+
+Estado inicial: `deshacer=[]`, `rehacer=[]`, historial=[].
+
+| # | Acción | deshacer (tope→) | rehacer (tope→) | Historial |
+|---|---|---|---|---|
+| 0 | — | [] | [] | [] |
+| 1 | agregar A | [agregarA] | [] | [A] |
+| 2 | agregar B | [agregarB, agregarA] | [] | [A, B] |
+| 3 | eliminar A | [eliminarA, agregarB, agregarA] | [] | [B] |
+| 4 | deshacer | [agregarB, agregarA] | [eliminarA] | [A, B] |
+| 5 | deshacer | [agregarA] | [agregarB, eliminarA] | [A] |
+| 6 | rehacer | [agregarB, agregarA] | [eliminarA] | [A, B] |
+| 7 | agregar C | [agregarC, agregarB, agregarA] | **[]** (vaciada) | [A, B, C] |
+| 8 | rehacer | [agregarC, agregarB, agregarA] | [] | [A, B, C] (**sin cambios**) |
+
+**Verificación:** el último `rehacer` no hace nada porque la pila de rehacer se vació en el paso 7 al ejecutar una acción nueva. ✅
+
+### Complejidades
+
+| Operación | Pila | Editor (deshacer/rehacer) |
+|---|---|---|
+| `apilar` / `desapilar` / `verTope` / `estaVacia` / `tamanio` | **O(1)** | — |
+| `agregar` / `eliminar` | — | **O(n)** (por `ListaEnlazada.eliminar`) |
+| `deshacer` / `rehacer` | — | **O(n)** en el peor caso |
+
+---
+
+## MiniReto 8 — Integración v0.2
+
+### Tabla de estructuras del motor
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales | Complejidad |
+|---|---|---|---|---|
+| **Nodo** | — | Unidad básica de todas las cadenas | constructor | O(1) |
+| **ListaEnlazada** | Secuencial | Historial clínico por mascota | agregarAlInicio/Final | O(1) |
+| | | | recorrer / buscar / eliminar | O(n) |
+| **Cola** | FIFO | Sala de espera de la recepción (generales + urgencias) | encolar / desencolar | O(1) |
+| **Pila** | LIFO | Historial de acciones para deshacer/rehacer | apilar / desapilar | O(1) |
+| **RegistroClinico** | Índice | Mapa mascota → historial | registrarAtencion / obtenerHistorial | O(1) |
+| **Recepcion** | Prioridad | Dos colas: urgencias antes que generales | registrarLlegada / llamarSiguiente | O(1) |
+| **Editor** | Reversible | Corregir acciones sobre el registro | agregar / eliminar / deshacer / rehacer | O(n) |
+
+### Casos borde validados
+
+- `desencolar()` sobre cola vacía → devuelve `null`, `frente` y `final` quedan `null`. 
+- `desapilar()` / `deshacer()` / `rehacer()` con pila vacía → devuelven `null`, sin errores. 
+- `llamarSiguiente()` con la sala vacía → devuelve `null` y el sistema muestra "La sala está vacía…". 
+- Ninguna mascota es atendida antes de su hora de llegada. 
+- Ninguna general se atiende mientras haya una urgencia esperando. 
+- Dentro de cada tipo se respeta FIFO. 
