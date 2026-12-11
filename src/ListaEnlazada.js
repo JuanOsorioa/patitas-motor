@@ -114,6 +114,53 @@ class ListaEnlazada {
     }
     return null;
   }
+
+  // =========================================================================
+  // MiniReto 11 — Operaciones recursivas
+  // =========================================================================
+
+  // Tiempo O(n) | Espacio en pila O(n)
+  tamanioRecursivo() {
+    function contar(nodo) {
+      if (nodo === null) return 0;
+      return 1 + contar(nodo.siguiente);
+    }
+
+    return contar(this.cabeza);
+  }
+
+  // Tiempo O(n) | Espacio en pila O(n)
+  costoTotalRecursivo() {
+    function sumar(nodo) {
+      if (nodo === null) return 0;
+      const costoActual = typeof nodo.dato?.costo === 'number' ? nodo.dato.costo : 0;
+      return costoActual + sumar(nodo.siguiente);
+    }
+
+    return sumar(this.cabeza);
+  }
+
+  // Tiempo O(n) | Espacio en pila O(n)
+  buscarRecursivo(condicion) {
+    function buscarNodo(nodo) {
+      if (nodo === null) return null;
+      if (condicion(nodo.dato)) return nodo.dato;
+      return buscarNodo(nodo.siguiente);
+    }
+
+    return buscarNodo(this.cabeza);
+  }
+
+  // Tiempo O(n) | Espacio en pila O(n) — sin arreglos ni pilas explícitas
+  imprimirAlReves() {
+    function imprimirNodo(nodo) {
+      if (nodo === null) return;
+      imprimirNodo(nodo.siguiente);
+      console.log(nodo.dato);
+    }
+
+    imprimirNodo(this.cabeza);
+  }
 }
 
 module.exports = ListaEnlazada;

@@ -370,3 +370,33 @@ Aplicar el `10 %` de descuento (`* 0.9`) en cada nivel o llamada recursiva en lu
 3. Suma en `"Cirugías"`: `$567.000 + $135.000 = $702.000`. Si además se vuelve a aplicar `× 0,9` al nivel del paquete de `"Cirugías"`, el total bajaría a **`$631.800`** (un descuento acumulado de `$148.200`, equivalente al `19 %` y no al `10 %`).
 
 Separar la suma recursiva del descuento final evita aplicar el descuento más de una vez.
+
+---
+
+## MiniReto 11 — El historial, de forma recursiva
+
+### ¿Por qué `imprimirAlReves()` funciona sin arreglos ni pilas explícitas?
+Cada llamada a `imprimirDesde(nodo.siguiente)` apila un marco en la **pila de llamadas** (`call stack`) del motor JavaScript antes de ejecutar `console.log(nodo.dato)`. Al llegar al final (`nodo === null`), las llamadas empiezan a desapilarse en orden **LIFO** (último en entrar, primero en salir), imprimiendo primero el último nodo y retrocediendo hasta `this.cabeza`.
+
+### Prueba con 100.000 nodos y desbordamiento de pila (`RangeError`)
+Al ejecutar `tamanioRecursivo()` sobre una `ListaEnlazada` con `100.000` nodos, el programa falla con:
+
+`RangeError: Maximum call stack size exceeded`
+
+- **Causa:** Cada llamada recursiva reserva un nuevo marco en la pila de llamadas hasta que el nodo es `null`. Con `100.000` nodos se necesitan `100.000` marcos encadenados, superando el tamaño máximo de la pila de llamadas en memoria.
+- **Complejidad espacial:** La recursión consume espacio de pila proporcional al número de nodos (`O(n)`), a diferencia de un bucle iterativo que usa espacio constante (`O(1)`).
+
+### Tabla comparativa: iterativo vs. recursivo en `ListaEnlazada`
+
+| Operación | Tiempo (Iterativo) | Memoria (Iterativo) | Tiempo (Recursivo) | Memoria (Recursivo) |
+|---|---|---|---|---|
+| Tamaño (`obtenerTamanio` / `tamanioRecursivo`) | `O(1)` | `O(1)` | `O(n)` | `O(n)` (pila) |
+| Costo total (`recorrer` + acumulador / `costoTotalRecursivo`) | `O(n)` | `O(1)` | `O(n)` | `O(n)` (pila) |
+| Buscar (`buscar` / `buscarRecursivo`) | `O(n)` | `O(1)` | `O(n)` | `O(n)` (pila) |
+| Imprimir al revés (`imprimirAlReves`) | `O(n)` si usa pila explícita | `O(n)` con pila auxiliar | `O(n)` | `O(n)` (pila de llamadas) |
+
+### Decisión oficial en el motor Patitas
+
+- **Tamaño (`obtenerTamanio`):** Se mantiene la versión iterativa/propiedad `tamanio` (`O(1)` en tiempo y `O(1)` en espacio), mucho más rápida y segura que recorrer `n` nodos en la pila.
+- **Costo total y búsqueda (`recorrer` / `buscar`):** Se mantienen las versiones iterativas porque hacen el mismo trabajo asintótico `O(n)` en tiempo pero con memoria `O(1)`, evitando el riesgo de `RangeError` en historiales extensos.
+- **Imprimir al revés (`imprimirAlReves`):** Útil como recorrido inverso puntual en historiales de tamaño moderado, pero en producción para historiales largos conviene evaluar enfoques iterativos con pila explícita o estructura adicional si se necesita acotar el uso de la pila de llamadas.
