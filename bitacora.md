@@ -301,4 +301,36 @@ Estado inicial: `deshacer=[]`, `rehacer=[]`, historial=[].
 - `llamarSiguiente()` con la sala vacía → devuelve `null` y el sistema muestra "La sala está vacía…". 
 - Ninguna mascota es atendida antes de su hora de llegada. 
 - Ninguna general se atiende mientras haya una urgencia esperando. 
-- Dentro de cada tipo se respeta FIFO. 
+- Dentro de cada tipo se respeta FIFO.
+
+## MiniReto 9 — El catálogo anidado (Recursión)
+
+### Diseño de funciones recursivas
+
+#### 1. `contarServicios(categoria)`
+- **Caso base:** Si `categoria.subcategorias` está vacía (`[]`), el bucle `for...of` no se ejecuta y la recursión se detiene (caso base implícito), devolviendo únicamente la cantidad de servicios propios de esa categoría.
+- **Reducción:** Cada llamada recursiva `contarServicios(sub)` se ejecuta sobre una subcategoría descendiente, reduciendo la distancia hasta las hojas del árbol.
+- **Combinación:** Se suman los servicios propios (`categoria.servicios.length`) con el retorno acumulado de cada subcategoría (`total += contarServicios(sub)`).
+
+#### 2. `listarCatalogo(categoria, nivel)`
+- **Caso base:** Una categoría sin `subcategorias` imprime su nombre y sus `servicios` en el `nivel` actual y termina sin hacer más llamadas hijas.
+- **Reducción:** Cada subcategoría se recorre con `nivel + 1`, avanzando un nivel más profundo en la jerarquía.
+- **Combinación:** La salida se construye de forma descendente (preorden): primero se imprime la categoría, luego sus servicios directos y finalmente los bloques impresos de cada subcategoría.
+
+#### 3. `profundidad(categoria)`
+- **Caso base:** Si `categoria.subcategorias` está vacía, devuelve `1` (la categoría actual cuenta como un nivel).
+- **Reducción:** Se evalúa `profundidad(sub)` para cada subcategoría hija, reduciendo el problema a subárboles de menor altura.
+- **Combinación:** Se toma el máximo entre las profundidades de todas las subcategorías y se le suma `1` (`1 + maxSub`) para incluir el nivel de la categoría actual.
+
+---
+
+### Traza de la pila de llamadas: `contarServicios(cirugias)`
+
+Tomando la categoría `"Cirugías"` (`servicios: []`, subcategorías: `"Esterilización"` con 2 servicios y `"Limpieza dental"` con 1 servicio):
+
+1. Entra `contarServicios(Cirugías)` -> `total = 0`. Llama a `contarServicios(Esterilización)`.
+2. Entra `contarServicios(Esterilización)` -> `total = 2` (`Gata`, `Perra`). `subcategorias` vacío -> retorna `2`.
+3. Vuelve a `contarServicios(Cirugías)` -> `total = 0 + 2 = 2`. Llama a `contarServicios(Limpieza dental)`.
+4. Entra `contarServicios(Limpieza dental)` -> `total = 1` (`Con anestesia`). `subcategorias` vacío -> retorna `1`.
+5. Vuelve a `contarServicios(Cirugías)` -> `total = 2 + 1 = 3`.
+6. `contarServicios(Cirugías)` retorna `3`.
