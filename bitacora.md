@@ -400,3 +400,34 @@ Al ejecutar `tamanioRecursivo()` sobre una `ListaEnlazada` con `100.000` nodos, 
 - **Tamaño (`obtenerTamanio`):** Se mantiene la versión iterativa/propiedad `tamanio` (`O(1)` en tiempo y `O(1)` en espacio), mucho más rápida y segura que recorrer `n` nodos en la pila.
 - **Costo total y búsqueda (`recorrer` / `buscar`):** Se mantienen las versiones iterativas porque hacen el mismo trabajo asintótico `O(n)` en tiempo pero con memoria `O(1)`, evitando el riesgo de `RangeError` en historiales extensos.
 - **Imprimir al revés (`imprimirAlReves`):** Útil como recorrido inverso puntual en historiales de tamaño moderado, pero en producción para historiales largos conviene evaluar enfoques iterativos con pila explícita o estructura adicional si se necesita acotar el uso de la pila de llamadas.
+
+---
+
+### 5. Sección de cierre para `bitacora.md` — MiniReto 12
+
+```markdown
+---
+
+## MiniReto 12 — Patitas v1.0: Lanzamiento y cierre de bitácora
+
+### Resumen de construcción por MiniReto y selección de estructuras
+
+1. **MiniReto 1 (La consulta cero):** Se creó `Nodo` (`dato`, `siguiente`) y se comprobó el recorrido con `while` y el efecto de perder un enlace (`nodo1.siguiente = null`).
+2. **MiniReto 2 (El historial clínico como lista):** Se implementó `ListaEnlazada` con `cabeza`, `cola` y `tamanio`, logrando inserción al inicio y al final en `O(1)`.
+3. **MiniReto 3 (Corregir el historial):** Se añadieron `buscar`, `insertarDespuesDe` y `eliminar`, documentando los casos borde (cabeza, cola, intermedio, lista vacía) y por qué eliminar la cola en lista simple requiere recorrer.
+4. **MiniReto 4 (Patitas v0.1):** Se integraron los historiales en `RegistroClinico`, se generó el reporte de atenciones y se comparó `ListaEnlazada` frente a arreglos.
+5. **MiniReto 5 (La sala de espera):** Se construyó `Cola` FIFO sobre `Nodo` con `encolar` y `desencolar` en `O(1)`, comprobando frente a `Array.prototype.shift` (`O(n)`).
+6. **MiniReto 6 (Urgencias primero):** Se implementó `Recepcion` con dos colas (`urgencias` y `generales`) y simulación por tiempo, contrastando la traza manual con el código.
+7. **MiniReto 7 (Deshacer y rehacer):** Se creó `Pila` LIFO y `Editor` con dos pilas para revertir y reaplicar acciones, limpiando `rehacer` al registrar una acción nueva.
+8. **MiniReto 8 (Patitas v0.2):** Se unió la simulación de la mañana con `Editor` para registrar atenciones, corregir errores con `deshacer()` y validar sala vacía.
+9. **MiniReto 9 (El catálogo anidado):** Se implementaron `contarServicios`, `listarCatalogo` y `profundidad` recursivamente sobre categorías y subcategorías.
+10. **MiniReto 10 (Rutas y paquetes):** Se agregaron `buscarServicio`, `rutaDeServicio`, `precioPaquete` (descuento del 10 % aplicado una sola vez al final) y `serviciosEnRango`.
+11. **MiniReto 11 (El historial recursivo):** Se añadieron operaciones recursivas en `ListaEnlazada`, se documentó el `RangeError` con `100.000` nodos y se definió mantener las versiones iterativas como oficiales para evitar desbordar la pila.
+12. **MiniReto 12 (Patitas v1.0):** Se reorganizó `src/` en `estructuras/` y `dominio/`, se creó `demo.js` y `pruebas/todo.js`, y se actualizó `README.md` y esta bitácora para el lanzamiento `v1.0`.
+
+### ¿Por qué cada estructura para cada problema?
+- **Lista enlazada (`ListaEnlazada`):** Ideal para historiales que crecen al final o reciben registros antiguos al inicio en `O(1)` sin reindexar arreglos.
+- **Cola (`Cola`):** Refleja el orden de llegada (`FIFO`) en recepción; con punteros `frente` y `final` evita el costo `O(n)` de `shift()` en arreglos.
+- **Dos colas (`Recepcion`):** Permite separar prioridades (`urgencias` antes que `generales`) manteniendo orden `FIFO` dentro de cada grupo.
+- **Pila (`Pila`):** Modela naturalmente el comportamiento `LIFO` de `deshacer` y `rehacer`, donde siempre se revierte o reaplica la última acción registrada.
+- **Recursión sobre árbol jerárquico (`catalogo`):** Permite navegar categorías anidadas de profundidad variable sin escribir bucles anidados fijos.
