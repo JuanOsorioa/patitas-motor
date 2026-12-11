@@ -334,3 +334,39 @@ Tomando la categoría `"Cirugías"` (`servicios: []`, subcategorías: `"Esterili
 4. Entra `contarServicios(Limpieza dental)` -> `total = 1` (`Con anestesia`). `subcategorias` vacío -> retorna `1`.
 5. Vuelve a `contarServicios(Cirugías)` -> `total = 2 + 1 = 3`.
 6. `contarServicios(Cirugías)` retorna `3`.
+
+---
+
+## MiniReto 10 — Búsquedas, rutas y paquetes
+
+### Funciones implementadas en `src/catalogo.js`
+
+- **`buscarServicio(categoria, nombre)`:** Busca recursivamente por nombre y aplica retorno temprano en cuanto encuentra una coincidencia, devolviendo el objeto `{ nombre, precio }` o `null` si no existe.
+- **`rutaDeServicio(categoria, nombre)`:** Construye el camino desde la categoría raíz hasta el servicio solicitado (por ejemplo, `["Patitas", "Cirugías", "Esterilización", "Gata"]`) o devuelve `null` si no está en el catálogo.
+- **`precioPaquete(categoria)`:** Separa la suma recursiva de precios (`sumarPreciosRecursivo`) de la aplicación del descuento (`10 %` una sola vez al final, multiplicando por `0.9`).
+- **`serviciosEnRango(categoria, min, max)`:** Recorre toda la jerarquía y devuelve los servicios cuyo precio cumple `min <= precio <= max`.
+
+### Verificación de casos de prueba
+
+- **Primer nivel (`"Rabia"`):** `buscarServicio` devuelve `{ nombre: "Rabia", precio: 45000 }` y `rutaDeServicio` devuelve `["Patitas", "Vacunas", "Rabia"]`.
+- **Nivel profundo (`"Gata"`):** `buscarServicio` devuelve `{ nombre: "Gata", precio: 280000 }` y `rutaDeServicio` devuelve `["Patitas", "Cirugías", "Esterilización", "Gata"]`.
+- **Inexistente (`"Peluquería"`):** `buscarServicio` y `rutaDeServicio` devuelven `null`.
+- **Paquete `"Cirugías"`:** Suma de servicios `$280.000 + $350.000 + $150.000 = $780.000`; con `10 %` de descuento aplicado al final: **`$702.000`**.
+- **Rango `$80.000` a `$150.000`:** Devuelve los 5 servicios que caen dentro del rango (`Consulta a domicilio`, `Dermatología`, `Cardiología`, `Con anestesia` y `Triple felina`).
+
+---
+
+### Error común: aplicar el descuento en cada llamada recursiva
+
+Aplicar el `10 %` de descuento (`* 0.9`) en cada nivel o llamada recursiva en lugar de hacerlo una sola vez al final hace que el descuento se **componga** y reduzca más de lo debido el precio final.
+
+#### Ejemplo numérico sobre `"Cirugías"`
+- **Servicios:** `Gata` (`$280.000`) + `Perra` (`$350.000`) + `Con anestesia` (`$150.000`) = **`$780.000`** sin descuento.
+- **Resultado correcto (`precioPaquete`):** `$780.000 × 0,9 = $702.000` (descuento total de `$78.000`, es decir, `10 %`).
+
+#### ¿Qué pasaría si se aplica `* 0.9` en cada nivel?
+1. Subcategoría `"Esterilización"` (`$280.000 + $350.000 = $630.000`): con `× 0,9` queda en `$567.000`.
+2. Subcategoría `"Limpieza dental"` (`$150.000`): con `× 0,9` queda en `$135.000`.
+3. Suma en `"Cirugías"`: `$567.000 + $135.000 = $702.000`. Si además se vuelve a aplicar `× 0,9` al nivel del paquete de `"Cirugías"`, el total bajaría a **`$631.800`** (un descuento acumulado de `$148.200`, equivalente al `19 %` y no al `10 %`).
+
+Separar la suma recursiva del descuento final evita aplicar el descuento más de una vez.
